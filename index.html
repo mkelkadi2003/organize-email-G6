@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlook Challenge Levels</title>
+<style>
+/* Matches the "Save the Inbox!" deck: navy + Outlook blue, one colour per tool, Calibri */
+:root{--navy:#0B2545;--ink:#14213D;--blue:#0F6CBD;--orange:#FF8A00;--soft:#4A5A70;--line:#D7DFEA;--pale:#EEF4FB;--bg:#FFFFFF;
+--ok:#0E7A0D;--okbg:#E4F4E4;--bad:#B3263E;--badbg:#FBE7EB;
+--contacts:#7B4FD6;--folders:#E3A21A;--search:#0F6CBD;--flags:#D13438;--calendar:#13A10E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+h1,h2,h3{margin:0;line-height:1.1}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:12px max(3vw,16px);flex-wrap:wrap}
+.top h1{font-size:22px;white-space:nowrap}
+.lv{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.lv button{border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;gap:6px;min-height:40px}
+.lv button.cur{background:#fff;color:var(--navy)}
+.lv button .ck{display:none}.lv button.done .ck{display:block;color:#5BD45A}
+.lv button.cur.done .ck{color:var(--ok)}
+.score{background:#FFD24A;color:#3A2600;font-weight:700;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.bar{height:6px;background:var(--pale)}.bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .4s}
+
+main{max-width:1180px;margin:0 auto;padding:28px max(3vw,16px) 60px}
+.level{display:none}.level.on{display:block;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,40px)}
+.head p{color:var(--soft);margin-top:6px;font-size:19px}
+.tag{display:inline-block;color:#fff;font-weight:700;padding:6px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+
+/* buttons */
+.btn{min-height:46px;padding:9px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font:600 17px Calibri,"Segoe UI",Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .1s}
+.btn:hover:not(:disabled){border-color:var(--blue)}.btn:active{transform:scale(.97)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btn:disabled{cursor:default}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.btn.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad);opacity:.8}
+.btn.sel{border-color:var(--blue);background:#E3EEFA}
+.tb svg.i{color:var(--c)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.fb{min-height:24px;font-weight:700;margin-top:8px}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.next{margin-top:20px;display:none}
+.next.show{display:inline-flex}
+
+/* Level 1 */
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:16px;align-items:center;background:var(--pale);border:2px solid transparent;border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.row.done{border-color:var(--ok);background:var(--okbg)}
+.row .q{display:flex;gap:12px;align-items:center;font-size:20px}
+.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}
+.row .fb{grid-column:1/-1;margin:0;min-height:0}
+@media(max-width:860px){.row{grid-template-columns:minmax(0,1fr)}}
+
+/* Level 2 */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+.sc{background:var(--pale);border-radius:18px;padding:20px;border:2px solid transparent}
+.sc.done{border-color:var(--ok)}
+.sc small{color:var(--blue);font-weight:700;font-size:16px}
+.sc h3{font-size:21px;margin:6px 0 16px;min-height:3.3em}
+.opts{display:grid;gap:10px}.opts .btn{justify-content:flex-start;text-align:left;width:100%}
+.opts b{min-width:1.2em}
+
+/* Level 3 */
+.l3{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:24px;align-items:start}
+@media(max-width:900px){.l3{grid-template-columns:minmax(0,1fr)}}
+.sticky{position:sticky;top:90px}
+@media(max-width:900px){.sticky{position:static}}
+.mail{border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px -18px rgba(11,37,69,.5)}
+.mail .h{background:var(--pale);padding:14px 18px;font-size:16px;color:var(--soft)}
+.mail .h b{display:block;color:var(--ink);font-size:20px;margin-bottom:2px}
+.mail .b{padding:16px 18px}
+.prog{margin-top:16px;background:var(--pale);border-radius:16px;padding:16px}
+.prog .t{display:flex;justify-content:space-between;font-weight:700}
+.mbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 12px}.mbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;font-size:15px;text-align:center}
+.week>div{border:1px solid var(--line);border-radius:8px;min-height:74px;padding:4px;background:#fff}
+.ev{background:var(--calendar);color:#fff;border-radius:6px;padding:3px 5px;font-weight:700;text-align:left;font-size:14px;margin-top:4px;animation:in .3s}
+.ev small{display:block;font-weight:400}
+.step{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.step.done{border-color:var(--ok);background:var(--okbg)}
+.step h3{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:12px}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.ic.dk{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:15px;font-weight:700;color:var(--soft);margin-bottom:3px}
+input,select{font:17px Calibri,"Segoe UI",Arial,sans-serif;width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;color:var(--ink);background:#fff}
+.hint{color:var(--soft);font-size:16px;margin-bottom:10px}
+.win{display:none;margin-top:16px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#FFD24A,#FF9F1C);color:#2A1600;font-weight:700;font-size:24px;align-items:center;gap:12px}
+.win svg.i{width:40px;height:40px;fill:#2A1600;stroke:none}
+
+/* finish */
+.final{text-align:center;padding:30px 0}
+.medal{width:150px;height:150px;border-radius:50%;margin:0 auto 16px;background:radial-gradient(circle at 35% 30%,#FFE58A,#FFB703 60%,#E08A00);display:grid;place-items:center}
+.medal svg.i{width:84px;height:84px;fill:#fff;stroke:#B56A00;stroke-width:1}
+.final h2{font-size:44px;color:var(--blue)}
+.final p{font-size:21px;color:var(--soft);margin:10px 0 20px}
+.toast{position:fixed;right:20px;top:80px;background:#FFD24A;color:#3A2600;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;transform:translateY(-8px);transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-contacts" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.8-3.6 3.4-5.2 6.5-5.2s5.7 1.6 6.5 5.2"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.5.1 4.3 1.5 5 4.3"/></symbol>
+<symbol id="i-folders" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></symbol>
+<symbol id="i-flags" viewBox="0 0 24 24"><path d="M5 21V4h11l-2.2 4L16 12H5"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</svg>
+
+<header class="top">
+  <h1>Save the Inbox! · Challenges</h1>
+  <nav class="lv" id="tabs">
+    <button class="cur" data-l="0"><svg class="i ck"><use href="#i-check"/></svg>Level 1 · Easy</button>
+    <button data-l="1"><svg class="i ck"><use href="#i-check"/></svg>Level 2 · Medium</button>
+    <button data-l="2"><svg class="i ck"><use href="#i-check"/></svg>Level 3 · Hard</button>
+  </nav>
+  <div class="score" aria-live="polite">Score: <span id="pts">0</span> / 100</div>
+</header>
+<div class="bar"><i id="bar"></i></div>
+
+<main>
+<!-- LEVEL 1 -->
+<section class="level on">
+  <div class="head"><div><h2>Level 1: Match the problem to the tool</h2><p>Click the tool that solves each problem.</p></div><span class="tag" style="background:var(--calendar)">EASY · 4 min</span></div>
+  <div id="l1"></div>
+  <button class="btn pri next" data-go="1">Go to Level 2 <svg class="i"><use href="#i-right"/></svg></button>
+</section>
+
+<!-- LEVEL 2 -->
+<section class="level">
+  <div class="head"><div><h2>Level 2: Solve the real-life problem</h2><p>In teams: choose A, B or C for each scenario.</p></div><span class="tag" style="background:var(--orange);color:#2A1600">MEDIUM · 4 min</span></div>
+  <div class="cards" id="l2"></div>
+  <button class="btn pri next" data-go="2">Go to Level 3 <svg class="i"><use href="#i-right"/></svg></button>
+</section>
+
+<!-- LEVEL 3 -->
+<section class="level">
+  <div class="head"><div><h2>Level 3: The Outlook Master mission</h2><p>Use all 5 tools to handle this email.</p></div><span class="tag" style="background:var(--flags)">HARD · 5 min</span></div>
+  <div class="l3">
+    <div class="sticky">
+      <div class="mail">
+        <div class="h"><b>Science Fair: Thursday 17 December</b>From: Ms. Sara Khan &lt;sara.khan@greenvalley.sch&gt;</div>
+        <div class="b">Dear Grade 6,<br><br>The Science Fair is on <b>Thursday 17 December</b> at <b>10:00 AM</b> in <b>Hall B</b>. Please bring your project poster.<br><br>Ms. Sara</div>
+      </div>
+      <div class="prog">
+        <div class="t"><span>Mission progress</span><span id="mN">0 / 5</span></div>
+        <div class="mbar"><i id="mBar"></i></div>
+        <div class="week" id="week"></div>
+      </div>
+      <div class="win" id="win"><svg class="i"><use href="#i-star"/></svg>Outlook Master!</div>
+    </div>
+    <div>
+      <div class="step" id="s1" style="--c:var(--contacts)"><h3><span class="ic"><svg class="i"><use href="#i-contacts"/></svg></span>Step 1 · Contacts: save the sender</h3>
+        <div class="grid"><div><label for="cn">Name</label><input id="cn" autocomplete="off"></div><div><label for="ce">Email</label><input id="ce" autocomplete="off"></div><button class="btn pri" id="c1">Save contact</button></div><p class="fb" id="f1"></p></div>
+
+      <div class="step" id="s2" style="--c:var(--folders)"><h3><span class="ic dk"><svg class="i"><use href="#i-folders"/></svg></span>Step 2 · Folders: put the email in the right place</h3>
+        <div class="tools" id="fold"><button class="btn" data-f="Sports">Sports</button><button class="btn" data-f="Family">Family</button><button class="btn" data-f="Science">Science</button><button class="btn" data-f="Junk">Junk</button></div><p class="fb" id="f2"></p></div>
+
+      <div class="step" id="s3" style="--c:var(--flags)"><h3><span class="ic"><svg class="i"><use href="#i-flags"/></svg></span>Step 3 · Flags: don’t forget the poster</h3>
+        <button class="btn" id="c3"><svg class="i" style="color:var(--flags)"><use href="#i-flags"/></svg>Flag this email</button><p class="fb" id="f3"></p></div>
+
+      <div class="step" id="s4" style="--c:var(--calendar)"><h3><span class="ic"><svg class="i"><use href="#i-calendar"/></svg></span>Step 4 · Calendar: never miss the date</h3>
+        <div class="grid">
+          <div><label for="et">Title</label><input id="et" autocomplete="off"></div>
+          <div><label for="ed">Date</label><select id="ed"><option value="">Choose…</option><option>Mon 14 Dec</option><option>Tue 15 Dec</option><option>Wed 16 Dec</option><option>Thu 17 Dec</option><option>Fri 18 Dec</option></select></div>
+          <div><label for="eh">Time</label><select id="eh"><option value="">Choose…</option><option>8:00 AM</option><option>10:00 AM</option><option>12:00 PM</option><option>2:00 PM</option></select></div>
+          <div><label for="el">Location</label><input id="el" autocomplete="off"></div>
+          <div><label for="er">Reminder</label><select id="er"><option value="">Choose…</option><option>None</option><option>15 minutes before</option><option>1 day before</option></select></div>
+          <button class="btn pri" id="c4">Save event</button>
+        </div><p class="fb" id="f4"></p></div>
+
+      <div class="step" id="s5" style="--c:var(--search)"><h3><span class="ic"><svg class="i"><use href="#i-search"/></svg></span>Step 5 · Search: find it again next week</h3>
+        <p class="hint">Type a search word that will find this email.</p>
+        <div class="grid"><div><label for="sq">Search</label><input id="sq" autocomplete="off"></div><button class="btn pri" id="c5">Search</button></div><p class="fb" id="f5"></p></div>
+    </div>
+  </div>
+  <button class="btn pri next" data-go="3">See your result <svg class="i"><use href="#i-right"/></svg></button>
+</section>
+
+<!-- FINISH -->
+<section class="level">
+  <div class="final">
+    <div class="medal"><svg class="i"><use href="#i-star"/></svg></div>
+    <h2 id="rank">Outlook Master</h2>
+    <p>Your score: <b id="ptsEnd" style="color:var(--ink)">0</b> / 100</p>
+    <button class="btn pri" id="again">Play again</button>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TOOLS=[['contacts','Contacts'],['folders','Folders'],['search','Search'],['flags','Flags'],['calendar','Calendar']];
+const ic=k=>`<svg class="i"><use href="#i-${k}"/></svg>`;
+const levels=$$('.level'),tabs=$$('#tabs button');
+let pts=0;const done={};
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('show'),1300)};
+// 100 points: L1 5x6=30, L2 3x10=30, L3 5x8=40. Second try = half.
+function award(key,p,tried){if(done[key])return;done[key]=1;const g=tried?Math.ceil(p/2):p;pts+=g;$('#pts').textContent=pts;toast('+'+g+' points');progress()}
+function progress(){
+  const keys=Object.keys(done).length;$('#bar').style.width=(keys/13*100)+'%';
+  const l1=[0,1,2,3,4].every(i=>done['a'+i]),l2=[0,1,2].every(i=>done['b'+i]),l3=[1,2,3,4,5].every(i=>done['c'+i]);
+  [l1,l2,l3].forEach((d,i)=>{tabs[i].classList.toggle('done',d);levels[i].querySelector('.next').classList.toggle('show',d)});
+  const n=[1,2,3,4,5].filter(i=>done['c'+i]).length;$('#mN').textContent=n+' / 5';$('#mBar').style.width=n*20+'%';
+  if(n===5)$('#win').style.display='flex';
+}
+function go(i){levels.forEach((l,j)=>l.classList.toggle('on',j===i));tabs.forEach((t,j)=>t.classList.toggle('cur',j===i));
+  if(i===3){$('#ptsEnd').textContent=pts;$('#rank').textContent=pts>=80?'Outlook Master':pts>=50?'Organization Expert':'Inbox Explorer'}
+  window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go);const t=e.target.closest('[data-l]');if(t)go(+t.dataset.l)});
+
+/* LEVEL 1 */
+const L1=[['You got 20 emails about Book Club.','folders','A Book Club folder keeps them together.'],
+['Your friend Maya has a new email address.','contacts','Open her contact, click Edit, Save.'],
+['Find Mr. Ali’s email about the volcano.','search','Type “volcano” in the Search box.'],
+['Read the exam timetable email again on Friday.','flags','A flag means “do this later”.'],
+['Your football match is Saturday at 4 PM.','calendar','Add it as an event with a reminder.']];
+$('#l1').innerHTML=L1.map(([q],i)=>`<div class="row" data-r="${i}"><p class="q"><span class="num">${i+1}</span>${q}</p>
+<div class="tools">${TOOLS.map(([k,n])=>`<button class="btn tb" data-t="${k}" style="--c:var(--${k})">${ic(k)}${n}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
+$('#l1').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const r=b.closest('.row'),i=+r.dataset.r,fb=r.querySelector('.fb');if(done['a'+i])return;
+  if(b.dataset.t===L1[i][1]){b.classList.add('right');r.classList.add('done');r.querySelectorAll('[data-t]').forEach(x=>x.disabled=true);fb.className='fb ok';fb.textContent='Correct! '+L1[i][2];award('a'+i,6,r.dataset.tried)}
+  else{b.classList.add('wrong');b.disabled=true;r.dataset.tried=1;fb.className='fb no';fb.textContent='Not quite. Try again!'}});
+
+/* LEVEL 2 */
+const L2=[['Your Inbox has 30 Science emails mixed with everything else.',['Delete them all','Make a Science folder','Flag all 30 emails'],1,'A folder keeps them together and clears the Inbox.'],
+['Coach Omar sent the match time 3 weeks ago. You need it now.',['Scroll through every email','Search “Omar” or “match”','Create a new contact'],1,'Search finds it in seconds.'],
+['Ms. Lina asks you to sign the trip form by Thursday.',['Flag it and set a reminder','Move it to Junk','Read it and forget it'],0,'A flag and a reminder make sure you act on time.']];
+$('#l2').innerHTML=L2.map(([q,o],i)=>`<div class="sc" data-s="${i}"><small>Scenario ${i+1}</small><h3>${q}</h3>
+<div class="opts">${o.map((t,j)=>`<button class="btn" data-o="${j}"><b>${'ABC'[j]}</b>${t}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
+$('#l2').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=b.closest('.sc'),i=+c.dataset.s,fb=c.querySelector('.fb');if(done['b'+i])return;
+  if(+b.dataset.o===L2[i][2]){b.classList.add('right');c.classList.add('done');c.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);fb.className='fb ok';fb.textContent='Correct! '+L2[i][3];award('b'+i,10,c.dataset.tried)}
+  else{b.classList.add('wrong');b.disabled=true;c.dataset.tried=1;fb.className='fb no';fb.textContent='Not the best choice. Think again!'}});
+
+/* LEVEL 3 */
+const tried={};
+const say=(n,ok,t)=>{const f=$('#f'+n);f.className='fb '+(ok?'ok':'no');f.textContent=t;if(ok)$('#s'+n).classList.add('done');else tried[n]=1};
+$('#c1').onclick=()=>{if(done.c1)return;const n=$('#cn').value.trim().toLowerCase(),m=$('#ce').value.trim().toLowerCase();
+  if(!n.includes('sara'))return say(1,0,'Type the teacher’s name: Ms. Sara Khan.');
+  if(m!=='sara.khan@greenvalley.sch')return say(1,0,'Check the email address. Copy it exactly from the email.');
+  say(1,1,'Contact saved! Now you can email Ms. Sara by typing her name.');award('c1',8,tried[1])};
+$('#fold').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||done.c2)return;
+  if(b.dataset.f==='Science'){b.classList.add('right');$$('#fold .btn').forEach(x=>x.disabled=true);say(2,1,'Moved to Science. It’s about the Science Fair.');award('c2',8,tried[2])}
+  else{b.classList.add('wrong');b.disabled=true;say(2,0,'Not that folder. What is the email about?')}};
+$('#c3').onclick=()=>{if(done.c3)return;$('#c3').classList.add('right');$('#c3').innerHTML=ic('flags')+'Flagged';say(3,1,'Flagged! You won’t forget your poster.');award('c3',8)};
+$('#c4').onclick=()=>{if(done.c4)return;const bad=[];
+  if(!$('#et').value.toLowerCase().includes('science'))bad.push('title');
+  if($('#ed').value!=='Thu 17 Dec')bad.push('date');
+  if($('#eh').value!=='10:00 AM')bad.push('time');
+  if(!$('#el').value.toLowerCase().replace(/\s+/g,' ').includes('hall b'))bad.push('location');
+  if(!$('#er').value||$('#er').value==='None')bad.push('reminder');
+  if(bad.length)return say(4,0,'Check the '+bad.join(', ')+'. Read the email again.');
+  say(4,1,'Event saved with a '+$('#er').value.toLowerCase()+' reminder!');award('c4',8,tried[4]);week(true)};
+$('#c5').onclick=()=>{if(done.c5)return;const q=$('#sq').value.trim().toLowerCase();if(!q)return say(5,0,'Type a word first.');
+  if(['science','fair','sara','khan','hall','poster'].some(w=>q.includes(w))){say(5,1,'Found it: “Science Fair: Thursday 17 December”.');award('c5',8,tried[5])}
+  else say(5,0,'0 results. Use a key word from the email, like the topic or the sender.')};
+['#sq','#ce','#el'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')$({'#sq':'#c5','#ce':'#c1','#el':'#c4'}[s]).click()}));
+function week(ev){$('#week').innerHTML=['Mon 14','Tue 15','Wed 16','Thu 17','Fri 18'].map(d=>`<div><b>${d}</b>${ev&&d==='Thu 17'?'<div class="ev">Science Fair<small>10:00 · Hall B</small></div>':''}</div>`).join('')}
+week(false);
+
+$('#again').onclick=()=>location.reload();
+}
+</script>
+</body>
+</html>
